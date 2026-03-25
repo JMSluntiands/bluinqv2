@@ -1,0 +1,40 @@
+# BLUINQ — Apache (XAMPP)
+# Requires AllowOverride All on the htdocs <Directory> (XAMPP default is usually fine).
+
+<IfModule mod_dir.c>
+    DirectoryIndex index.php index.html
+</IfModule>
+
+# Disable directory listing
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /BLUINQ/
+
+    # Optional: remove .php from the address bar
+    RewriteCond %{ENV:REDIRECT_STATUS} ^$
+    RewriteRule ^(login|dashboard|logout)\.php$ $1 [R=301,L]
+
+    # Clean URLs → root entry scripts (no .php in the browser)
+    RewriteRule ^login/?$ login.php [L]
+    RewriteRule ^dashboard/?$ dashboard.php [L]
+    RewriteRule ^logout/?$ logout.php [L]
+    RewriteRule ^index/?$ index.php [L]
+
+    # Block direct HTTP access to backend and other internal folders — 403
+    RewriteRule ^(backend|sql|src|node_modules)(/|$) - [F,L]
+</IfModule>
+
+# Do not serve backup / env files if present in the web root
+<FilesMatch "^(\.env|\.git|\.gitignore|\.htpasswd)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
